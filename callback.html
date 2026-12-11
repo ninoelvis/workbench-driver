@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>授权中转 · 工作台</title>
+<style>
+body{margin:0;background:#121212;color:#DEE0E3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;text-align:center}
+.box{max-width:340px;padding:0 24px}
+h1{font-size:18px;margin:0 0 10px}
+p{color:#A9AEB8;font-size:13.5px;line-height:1.7;margin:0 0 22px}
+a{display:block;background:#2F6FED;color:#fff;text-decoration:none;font-weight:600;font-size:15px;border-radius:12px;padding:14px 0}
+.err{color:#FF6B6B;font-size:13px}
+</style>
+</head>
+<body>
+<div class="box" id="box"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code') || '';
+  var state = q.get('state') || '';
+  var err = q.get('error') || '';
+  var target = 'workbench://wpsauth?' + new URLSearchParams({code: code, state: state, error: err}).toString();
+  var box = document.getElementById('box');
+  if (err) {
+    box.innerHTML = '<h1>授权未完成</h1><p class="err">错误：' + err + '</p><p>请回到应用重新发起授权。</p>';
+    return;
+  }
+  if (!code) {
+    box.innerHTML = '<h1>没有收到授权码</h1><p>请回到应用重新发起授权。</p>';
+    return;
+  }
+  box.innerHTML = '<h1>授权完成</h1><p>点击下面的按钮回到「工作台」应用。</p><a href="' + target + '">返回工作台</a>';
+  try { window.location.href = target; } catch (e) {}
+})();
+</script>
+</body>
+</html>
