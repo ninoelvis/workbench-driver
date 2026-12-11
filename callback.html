@@ -21,7 +21,6 @@ a{display:block;background:#2F6FED;color:#fff;text-decoration:none;font-weight:6
   var code = q.get('code') || '';
   var state = q.get('state') || '';
   var err = q.get('error') || '';
-  var target = 'workbench://wpsauth?' + new URLSearchParams({code: code, state: state, error: err}).toString();
   var box = document.getElementById('box');
   if (err) {
     box.innerHTML = '<h1>授权未完成</h1><p class="err">错误：' + err + '</p><p>请回到应用重新发起授权。</p>';
@@ -31,6 +30,11 @@ a{display:block;background:#2F6FED;color:#fff;text-decoration:none;font-weight:6
     box.innerHTML = '<h1>没有收到授权码</h1><p>请回到应用重新发起授权。</p>';
     return;
   }
+  // 只传真正需要的参数，不带空的 error
+  var params = new URLSearchParams();
+  params.set('code', code);
+  if (state) params.set('state', state);
+  var target = 'workbench://wpsauth?' + params.toString();
   box.innerHTML = '<h1>授权完成</h1><p>点击下面的按钮回到「工作台」应用。</p><a href="' + target + '">返回工作台</a>';
   try { window.location.href = target; } catch (e) {}
 })();
